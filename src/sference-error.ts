@@ -1,5 +1,5 @@
 import { createJsonErrorResponseHandler } from '@ai-sdk/provider-utils';
-import { z } from 'zod';
+import { z } from 'zod/v4';
 
 // sference returns OpenAI-shaped errors: { error: { message, type, code, param } }
 // and (for some validation paths) { detail: string }.

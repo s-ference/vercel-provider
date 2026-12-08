@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/v4';
 
 // ---------------------------------------------------------------------------
 // Request-side types (OpenAI-compatible chat completions request body)
@@ -63,23 +63,22 @@ const sferenceToolCallSchema = z.object({
   }),
 });
 
-const sferenceContentSchema = z
-  .union([
+const textPartSchema = z.object({ type: z.literal('text'), text: z.string() });
+const imagePartSchema = z.object({
+  type: z.literal('image_url'),
+  image_url: z.union([
     z.string(),
-    z.array(
-      z.discriminatedUnion('type', [
-        z.object({ type: z.literal('text'), text: z.string() }),
-        z.object({
-          type: z.literal('image_url'),
-          image_url: z.union([
-            z.string(),
-            z.object({ url: z.string(), detail: z.string().nullish() }),
-          ]),
-        }),
-      ]),
-    ),
-  ])
-  .nullish();
+    z.object({ url: z.string(), detail: z.string().nullish() }),
+  ]),
+});
+
+// Keep the published response type independent of Zod's discriminated-union
+// generics, which differ across supported versions of the zod/v4 entry point.
+const contentPartSchema: z.ZodType<
+  z.infer<typeof textPartSchema> | z.infer<typeof imagePartSchema>
+> = z.discriminatedUnion('type', [textPartSchema, imagePartSchema]);
+
+const sferenceContentSchema = z.union([z.string(), z.array(contentPartSchema)]).nullish();
 
 const sferenceUsageSchema = z.object({
   prompt_tokens: z.number(),

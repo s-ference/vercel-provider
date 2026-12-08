@@ -3,7 +3,7 @@ import {
   type LanguageModelV4CallOptions,
   type SharedV4Warning,
 } from '@ai-sdk/provider';
-import { z } from 'zod';
+import { z } from 'zod/v4';
 
 import type { SferenceChatTool, SferenceChatToolChoice } from './sference-chat-schemas.js';
 
